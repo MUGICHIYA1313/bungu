@@ -130,7 +130,7 @@ button.sm{box-shadow:0 2px 4px #3b302a4d}
 #sts div{position:relative}#sts .grew{animation:cg .6s}#sts .grew b{color:#bf4633}.my #sts .grew b{color:#ffe08a}#sts .grew span::after{content:"";}#sts .grew[data-up]::before{content:attr(data-up);position:absolute;right:2px;top:-15px;font-weight:900;color:#2f6f66;animation:fl 1.5s both}.my #sts .grew[data-up]::before{color:#ffe08a}
 .res,.end h1{animation:resin .55s cubic-bezier(.2,1.4,.4,1) both}@keyframes resin{from{opacity:0;transform:translateY(34px) rotate(-2deg)}}
 #era{transition:opacity .2s}.map:has(#fxl[class]:not([class=""])) #era,.map:has(#fxl[class]:not([class=""])) .tools{opacity:0;pointer-events:none}@media(max-height:640px){.art{width:88px;height:88px;margin-left:-44px;top:-46px}.pop.ev{padding-top:48px}}
-</style>
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.four button{padding:6px 2px}.menu #bg{justify-self:center;min-width:140px}</style>
 </head>
 <body>
 <div id="app"><main class="menu"><h1>よりみち人生</h1><p>島を組み立てています…</p></main></div>
@@ -597,8 +597,8 @@ function home(){screen='home';const sv=store.get('yjSaveC1'),h=(location.hash.ma
  <label for="nm" class="note">あなたの名前（8文字まで）</label><input id="nm" maxlength="8" autocomplete="off" value="${esc(store.get('yjName')||'')}" placeholder="うさぎ">
  ${sv?'<button id="resume">前回のつづきから</button>':''}
  <button class="go" id="local">この端末で遊ぶ</button>
- ${inClaude?'<p class="note">オンライン対戦は、ネットに公開した版で使えます。ここではCPU戦と、1台で順番に遊ぶモードを試せます。</p>':`<button id="make">オンラインの部屋をつくる</button><div class="join"><input id="num" inputmode="numeric" maxlength="5" aria-label="部屋番号" placeholder="部屋番号5けた" value="${h}"><button id="enter">入る</button></div>`}<p id="msg" role="status">${G?'':'この端末では3Dを表示できません。文字だけで遊べます。'}</p></div></main>`;
- stage($('ts'),'title');
+ ${inClaude?'<p class="note">オンライン対戦は、ネットに公開した版で使えます。ここではCPU戦と、1台で順番に遊ぶモードを試せます。</p>':`<button id="make">オンラインの部屋をつくる</button><div class="join"><input id="num" inputmode="numeric" maxlength="5" aria-label="部屋番号" placeholder="部屋番号5けた" value="${h}"><button id="enter">入る</button></div>`}<button class="sm" id="bg"></button><p id="msg" role="status">${G?'':'この端末では3Dを表示できません。文字だけで遊べます。'}</p></div></main>`;
+ stage($('ts'),'title');const bl=()=>$('bg').textContent='音楽：'+(BGM.vol?'あり':'なし');bl();$('bg').onclick=()=>{BGM.set(BGM.vol?0:.6);bl()};
  $('local').onclick=()=>{host=true;mode='local';S=newGame();addSeat({owner:me,name:myName(),...myLook()});addSeat({owner:me,cpu:1});addSeat({owner:me,cpu:1});push()};
  if(sv)$('resume').onclick=()=>{S=sv.S;mode=sv.mode;code=sv.code;host=true;S.players.forEach(q=>{if(q.owner===sv.me)q.owner=me});if(mode==='net'&&!inClaude){toast('部屋を開き直しています…');openRoom(true)}else{mode='local';S.players.forEach(q=>{if(q.owner!==me)q.cpu=1});push()}};
  if(!inClaude){$('make').onclick=()=>{toast('部屋をつくっています…');openRoom()};$('enter').onclick=()=>{const n=$('num').value.normalize('NFKC').trim();/^\d{5}$/.test(n)?joinRoom(n):toast('5けたの数字を入れてください')}}}
@@ -636,7 +636,7 @@ function board(){screen='game';$('app').innerHTML=`<main class="game"><div class
  $('all').onclick=()=>{if(!G)return;G.whole=G.whole?0:1;$('all').textContent=G.whole?'近くで':'全体';look(here())};
  $('log').onclick=()=>{const o=document.createElement('div');o.className='veil';o.innerHTML=`<div class="box"><h2>みんなのきろく</h2><div class="hist">${LOG.length?LOG.map(l=>`<div>${face(l.q,30)}<p><b>${esc(l.q.name)}</b> ${esc(l.t)}${l.d?` <b class="${l.d<0?'minus':'plus'}">${l.d>0?'+':''}${yen(l.d)}</b>`:''}</p></div>`).join(''):'<p>まだ何も起きていません。</p>'}</div><button class="go">とじる</button></div>`;$('app').append(o);o.onclick=e=>{if(e.target===o||e.target.closest('.go'))o.remove()}};
  const quit=()=>{const o=document.createElement('div');o.className='veil';o.innerHTML=`<div class="box"><h2>中断する？</h2><p>${host?'ここまでの内容は、この端末に保存されています。タイトルの「前回のつづきから」で再開できます。':'いったん抜けます。同じ部屋番号で入り直せば、つづきから遊べます。'}</p><div class="two"><button data-a>つづける</button><button class="go" data-b>中断する</button></div></div>`;$('app').append(o);o.querySelector('[data-a]').onclick=()=>o.remove();o.querySelector('[data-b]').onclick=()=>{o.remove();leave()}};
- $('menu').onclick=()=>{const o=document.createElement('div');o.className='veil';const dr=()=>{o.innerHTML=`<div class="box"><h2>メニュー</h2><p>演出の速さ</p><div class="two three">${[[1.3,'じっくり'],[1,'ふつう'],[.5,'はやい']].map(x=>`<button data-v="${x[0]}" aria-pressed="${spd===x[0]}">${x[1]}</button>`).join('')}</div><p class="note">「はやい」は、タップしなくても自動で進みます。この端末だけの設定です。</p><button data-snd>音：${sound?'あり':'なし'}</button><button data-q>中断する</button><button class="go" data-z>ゲームにもどる</button></div>`;o.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{spd=+b.dataset.v;store.set('yjSpd',spd);dr()});o.querySelector('[data-snd]').onclick=()=>{sound=!sound;dr()};o.querySelector('[data-q]').onclick=()=>{o.remove();quit()};o.querySelector('[data-z]').onclick=()=>o.remove()};dr();$('app').append(o)};
+ $('menu').onclick=()=>{const o=document.createElement('div');o.className='veil';const dr=()=>{o.innerHTML=`<div class="box"><h2>メニュー</h2><p>演出の速さ</p><div class="two three">${[[1.3,'じっくり'],[1,'ふつう'],[.5,'はやい']].map(x=>`<button data-v="${x[0]}" aria-pressed="${spd===x[0]}">${x[1]}</button>`).join('')}</div><p class="note">「はやい」は、タップしなくても自動で進みます。この端末だけの設定です。</p><p>音楽</p><div class="four">${[[0,'なし'],[.3,'小'],[.6,'中'],[1,'大']].map(x=>`<button data-b="${x[0]}" aria-pressed="${BGM.vol===x[0]}">${x[1]}</button>`).join('')}</div><button data-snd>効果音：${sound?'あり':'なし'}</button><button data-q>中断する</button><button class="go" data-z>ゲームにもどる</button></div>`;o.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{spd=+b.dataset.v;store.set('yjSpd',spd);dr()});o.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{BGM.set(+b.dataset.b);dr()});o.querySelector('[data-snd]').onclick=()=>{sound=!sound;dr()};o.querySelector('[data-q]').onclick=()=>{o.remove();quit()};o.querySelector('[data-z]').onclick=()=>o.remove()};dr();$('app').append(o)};
  if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
  // ドラッグで見回す、2本指かホイールで拡大縮小
  const pt=new Map();let gap=0;const zoom=k=>{if(G)G.zoom=Math.max(.6,Math.min(2.2,G.zoom*k))};
@@ -711,6 +711,55 @@ function ending(){screen='end';document.title='よりみち人生';const r=[...v
  $('app').innerHTML=`<main class="end"><h1 style="animation-delay:${r.length*1.1+.5}s">${esc(r[0].name)}の優勝！</h1><p style="margin:0">お金に、家や物件、家族、能力、思い出、叶えた夢の価値を足しました。遊んだ時間は約${Math.round(view.el/60)}分。</p>${r.map((q,i)=>`<section class="res ${i?'':'top'}" style="animation-delay:${(r.length-i)*1.1-.6}s">${face(q,72)}<div><b>${i+1}位 ${esc(q.name)}${q.job?'（'+esc(q.job)+'）':''}</b><h2>${yen(q.fin.sum)}</h2><ul><li>お金<b>${yen(q.fin.cash)}</b></li>${row(q.house!=null&&HOUSES[q.house]?HOUSES[q.house][0]:'家',q.fin.house)}${row('物件',q.fin.prop)}${row('家族',q.fin.fam)}${row('株',q.fin.stock)}${row('みがいた能力',q.fin.abi)}${row('夢をかなえた！',q.fin.dream)}${q.fin.mem.map(m=>row('「'+esc(m[0])+'」',m[1])).join('')}</ul></div></section>`).join('')}${host?'<button class="go" id="again">同じメンバーでもう一回</button>':'<p>部屋の主がもう一回はじめると、そのまま続きます。</p>'}<button id="bk">タイトルへ</button></main>`;
  stage(null);scrollTo(0,0);if(G){TK.splice(0).forEach(g=>g&&G.sc.remove(g));Object.values(G.home).forEach(h=>G.sc.remove(h));G.home={}}r.forEach((_,i)=>setTimeout(()=>i===r.length-1?SE.big():SE.flip(),(i+1)*1100-500));$('bk').onclick=leave;if(host)$('again').onclick=begin}
 
+/* ============ BGM：おもちゃの楽器で演奏する自作曲 ============ */
+// メロディは8分音符ごとの音の高さ（1=ド, 8=上のド, 9=上のレ…）。- はのばす、. は休み。和音は小節ごとの番号
+const SONG={
+ title:{bpm:92,key:60,sw:.12,lead:['box','mar'],ch:'1 5 6 3 4 1 4 5 | 4 5 3 6 2 5 1 1',mel:'3-5-8-7- 7-5-2--- 6-8-a-9- 7---5--- 6-5-4-6- 5-3-1--- 4-6-9-8- 7------. | a-9-8-6- 9-8-7-5- 8-7-5-3- 6------. 4-6-9-8- 7-9-5-7- 8------- ......5-',dr:0},
+ e0:{bpm:112,key:60,sw:.16,lead:['box','toy','mar'],ch:'1 4 1 5 1 4 5 1 | 6 4 1 5 4 5 1 1',mel:'5.5.6.5. 8.7.6... 5.3.5.3. 2...5... 5.5.6.5. 8.9.8.6. 7.5.4.2. 1...1... | 8.8.6.8. a.9.8.6. 5.8.5.3. 7...5... 6.8.6.4. 5.7.9.7. 8.5.3.5. 8.......',dr:1},
+ e1:{bpm:126,key:67,sw:0,lead:['whis','pizz','toy'],ch:'1 5 6 4 1 5 4 5 | 4 5 3 6 4 5 1 1',mel:'3.3.5--3 2.2.5--. 1.3.6--5 4---6--- 3.3.5--8 7.7.9--7 6.8.6.4. 5------. | 8-6-4-6- 7-5-2-5- 7-5-3-5- 8---6--- 6.8.a-9- 9.7.5-7- 8------- ........',dr:2},
+ e2:{bpm:104,key:65,sw:.2,lead:['mar','whis','pizz'],ch:'1 6 2 5 3 6 2 5 | 4 4 3 6 2 5 1 1',mel:'..5-3-5. 6--5--3. 4--6--8. 7-----5. ..7-5-7. 8--6--3. 4.6.9--8 7------. | ..8-6-8. a--9--8. 7--5--3. 6-----8. ..6-4-6. 9--7--5. 8------- ........',dr:3},
+ e3:{bpm:118,key:62,sw:.1,mode:[0,2,4,5,7,9,10],lead:['toy','pizz','mar'],ch:'1 1 7 4 1 1 7 1 | 4 4 1 1 5 4 1 1',mel:'1.3.5.3. 8.5.3.5. 7.9.7.4. 6---4--- 1.3.5.8. a.8.5.3. 7.4.2.4. 1------. | 6.8.6.4. 8.6.4.6. 5.8.5.3. 5---3--- 9.7.5.7. 8.6.4.6. 5.3.5.8. 1.......',dr:4},
+ e4:{bpm:100,key:57,st:6,mode:[0,2,3,5,7,8,10],lead:['acc','box','pizz'],ch:'1 4 7 3 6 4 5 5 | 6 7 3 1 4 5 1 1',mel:'5---8- 8-6-4- 7-9-7- 5----- 8-6-8- 6-4-6- 5---7- 9----- | 8-a-8- 9-7-9- 7---5- 8---5- 6-8-6- 7-5-2- 1----- ......',dr:5},
+ e5:{bpm:74,key:63,sw:.08,lead:['mar','box','whis'],ch:'1 6 4 5 1 6 4 1 | 4 5 3 6 4 5 1 1',mel:'5--3--5. 8------. 6--5--4. 5------. 5--3--5. a--8--6. 6--8--6. 5------. | 8--6--8. 9--7--5. 7--5--3. 6------. 6--8--a. 9--7--9. 8------- ........',dr:6},
+ mini:{bpm:150,key:67,sw:0,lead:['toy','pizz'],ch:'1 1 4 4 5 5 1 5 | 6 6 2 2 5 5 1 1',mel:'1.3.5.3. 8.5.3.5. 6.4.6.8. 6...4... 7.5.2.5. 9.7.5.7. 8.5.3.1. 2...5... | 8.6.3.6. 8.a.8.6. 9.6.4.6. 9...6... 7.9.7.5. 9.7.5.2. 1.3.5.8. 8.......',dr:2},
+ end:{bpm:108,key:60,sw:.1,lead:['whis','box'],ch:'1 5 6 3 4 1 4 5 | 4 5 6 1 4 5 1 1',mel:'8--8a--- 9--7---- 8--6--8- 7---5--- 6--68--- 5--3---- 4-6-8-6- 9------. | a--a8-6- 9--97-5- 8-a-8-6- 5---8--- 6-8-a-8- 9-7-9--- 8------- ........',dr:1}};
+const BGM=(()=>{let out=null,lp=null,bus=null,cur='',nx=0,bar=0,stp=0,rep=0,nb=null,vol=store.get('yjBgm');if(vol==null)vol=.6;let tr=null,sw=0;
+ const MAJ=[0,2,4,5,7,9,11],val=c=>c==='.'||c==='-'?0:parseInt(c,16);
+ const prep=n=>{const s=SONG[n];if(!s.bars){const f=t=>t.split('|').flatMap(x=>x.trim().split(/\s+/));s.cs=f(s.ch).map(Number);s.bars=f(s.mel);s.md=s.mode||MAJ;s.st=s.st||8}return s};
+ const hz=(s,d,o=0)=>{d-=1;return 440*Math.pow(2,(s.key+s.md[((d%7)+7)%7]+12*Math.floor(d/7)+12*o-69)/12)};
+ const wire=c=>{const m=c.createGain(),f=c.createBiquadFilter(),g=c.createGain(),cp=c.createDynamicsCompressor(),d=c.createDelay(1),fb=c.createGain(),dw=c.createGain();f.type='lowpass';f.frequency.value=9000;d.delayTime.value=.23;fb.gain.value=.26;dw.gain.value=.2;m.connect(f);m.connect(d);d.connect(fb).connect(d);d.connect(dw).connect(f);f.connect(g).connect(cp).connect(c.destination);return{bus:m,lp:f,out:g}};
+ const osc=(c,to,ty,f,t,a,v,d,de=0)=>{if(f>6500)return;const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;o.detune.value=de;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(to);o.start(t);o.stop(t+d+.03);return o};
+ // 持続する音（口笛・アコーディオン）
+ const hold=(c,to,ty,f,t,v,d,de=0,vib=0)=>{const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;o.detune.value=de;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.setValueAtTime(v,t+Math.max(.06,d*.75));g.gain.linearRampToValueAtTime(0,t+d+.06);if(vib){const l=c.createOscillator(),q=c.createGain();l.frequency.value=5.2;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(f*.007,t+.25);l.connect(q).connect(o.frequency);l.start(t);l.stop(t+d+.1)}o.connect(g).connect(to);o.start(t);o.stop(t+d+.1)};
+ const noise=(c,to,t,v,d,hp)=>{if(!nb||nb.sampleRate!==c.sampleRate){nb=c.createBuffer(1,c.sampleRate*.3,c.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();s.buffer=nb;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(to);s.start(t);s.stop(t+d+.02)};
+ const INS={box:(c,b,f,t,v,d)=>{osc(c,b,'sine',f*2,t,.003,v*.5,1.1);osc(c,b,'sine',f*8.02,t,.002,v*.07,.16);osc(c,b,'sine',f,t,.003,v*.24,.7)},toy:(c,b,f,t,v)=>{osc(c,b,'triangle',f,t,.003,v*.62,.5);osc(c,b,'sine',f*3.01,t,.002,v*.16,.22);osc(c,b,'square',f*2,t,.002,v*.04,.1)},mar:(c,b,f,t,v)=>{osc(c,b,'sine',f,t,.003,v*.8,.48);osc(c,b,'sine',f*3.97,t,.002,v*.16,.09)},pizz:(c,b,f,t,v)=>{osc(c,b,'triangle',f,t,.004,v*.75,.26);osc(c,b,'sawtooth',f,t,.002,v*.07,.06)},whis:(c,b,f,t,v,d)=>{hold(c,b,'sine',f*(f<500?2:1),t,v*.38,d,0,1);noise(c,b,t,v*.025,.05,3000)},acc:(c,b,f,t,v,d)=>{hold(c,b,'triangle',f,t,v*.34,d,-5);hold(c,b,'triangle',f,t,v*.34,d,6);hold(c,b,'sawtooth',f,t,v*.045,d)}};
+ const kick=(c,b,t,v)=>{const o=osc(c,b,'sine',118,t,.002,v,.16);o.frequency.exponentialRampToValueAtTime(48,t+.1)},wood=(c,b,t,v,f=820)=>osc(c,b,'sine',f,t,.001,v,.06),shk=(c,b,t,v)=>noise(c,b,t,v,.05,5200);
+ // 1つの8分音符ぶんを鳴らす。r=何回目のくり返しか（編成を変える）
+ const tick=(c,b,s,bi,i,r,t,e)=>{const n=s.st,l=bi%s.bars.length,cd=s.cs[l],B=s.bars[l],half=l>=8,v=.17,inst=s.lead[(r+(half&&r%2?1:0))%s.lead.length],quiet=r%4===3&&!half;
+  const k=val(B[i]);if(k&&!quiet){let len=1;while(i+len<n&&B[i+len]==='-')len++;INS[inst](c,b,hz(s,k),t,v,e*len*.94);if(r%3===2&&i%4===0)INS.box(c,b,hz(s,k,1),t,v*.28,e)}
+  const d=s.dr,low=(x,w=.2)=>{osc(c,b,'triangle',hz(s,x,-2),t,.006,w,e*2.3);osc(c,b,'sine',hz(s,x,-2),t,.006,w*.6,e*2.6)},chord=(w,o=-1)=>[0,2,4].forEach((q,z)=>INS.pizz(c,b,hz(s,cd+q,o),t+z*.008,w));
+  const ar=[0,2,4,7,4,2,4,2];
+  if(n===6){if(i===0){low(cd);}if(i===2||i===4)chord(.055);if(quiet&&i%2===0)INS.box(c,b,hz(s,cd+[0,2,4][i/2]),t,.1,e);if(i===0&&r)shk(c,b,t,.03);return}
+  if(d===0){if(i===0)low(cd,.15);if(i%2===0)INS.mar(c,b,hz(s,cd+ar[i/2],-1),t,.07,e)}
+  if(d===1){if(i===0)low(cd);if(i===4)low(cd+4,.15);if(i===2||i===6)chord(.065);if(r&&i%2)shk(c,b,t,.022);if(r&&(i===3||i===6))wood(c,b,t,.03)}
+  if(d===2){if(i===0||i===3)low(cd);if(i===4)low(cd+4,.15);if(i%4===2)chord(.07);if(i===0||i===4)kick(c,b,t,.16);if(i===2||i===6)noise(c,b,t,.05,.08,2400);shk(c,b,t,i%2?.014:.022)}
+  if(d===3){if(i===0||i===3||i===4)low(i===4?cd+4:cd,.17);if([1,4,6].includes(i))chord(.058);shk(c,b,t,i%2?.026:.014);if([0,3,6].includes(i)&&r)wood(c,b,t,.028,l%2?700:920)}
+  if(d===4){if(i%2===0)low(cd+[0,2,4,2][i/2],.17);if(i%4===2)chord(.05);wood(c,b,t,i%4===0?.035:i%2?.012:.02,i%4?1050:760);if(i===0||i===4)kick(c,b,t,.11)}
+  if(d===6){if(i===0)low(cd,.15);if(i%2===0||r%2)INS.box(c,b,hz(s,cd+ar[i],-1),t,i%2?.03:.05,e);if(i===4&&r)low(cd+4,.08)}
+  if(quiet&&d!==0&&d!==6)INS.box(c,b,hz(s,cd+ar[i],0),t,.055,e)};
+ const want=()=>{if(screen==='end')return'end';if(screen==='game'&&view)return view.mini?'mini':'e'+(view.era||0);return'title'};
+ const loop=()=>{if(!ac||ac.state!=='running'||!vol||document.hidden)return;if(!out){const w=wire(ac);bus=w.bus;lp=w.lp;out=w.out;out.gain.value=0}
+  const t=ac.currentTime,w=want(),cl=$('fxl')?$('fxl').className:'';
+  if(w!==cur){if(!sw){sw=t+(cur?.7:0);out.gain.cancelScheduledValues(t);out.gain.setTargetAtTime(0,t,.16)}if(t<sw)return;sw=0;cur=w;tr=prep(w);bar=stp=rep=0;nx=t+.12}
+  // 大ピンチのときはこもらせ、勝負のときは小さくする
+  lp.frequency.setTargetAtTime(/storm/.test(cl)?420:/gloom/.test(cl)?900:9000,t,.15);out.gain.setTargetAtTime(vol*(/storm|rays/.test(cl)?.5:/aim/.test(cl)?.35:1),t,.2);
+  if(nx<t-.3)nx=t+.05;const e=60/tr.bpm/2;
+  while(nx<t+.3){tick(ac,bus,tr,bar,stp,rep,nx+(stp%2?e*tr.sw||0:0),e);nx+=e;if(++stp>=tr.st){stp=0;if(++bar>=tr.bars.length){bar=0;rep++}}}};
+ const wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch{}};
+ ['pointerdown','keydown','touchend'].forEach(n=>addEventListener(n,wake,{passive:true}));
+ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+ setInterval(loop,70);
+ return{get vol(){return vol},set(v){vol=v;store.set('yjBgm',v);if(!v&&out)out.gain.setTargetAtTime(0,ac.currentTime,.08);wake()},prep,wire,tick,hz}})();
 /* ============ 全員参加のミニゲーム ============ */
 const MG=[['ぴったりストップ','動く目じるしを、まん中で止めよう。3回の合計で勝負'],['連打マラソン','6秒間、とにかくたくさんタップ！'],['まねっこ行進','光った順番をおぼえて、同じ順にタップ'],['数字さがし','1から12まで、順番にすばやくタップ'],['どっちが高い？','12秒間、金額が高いほうをタップ。まちがえると減点']];
 let mgen=0,mid=0,mnow=-1,mtm=0;const sentM={};
