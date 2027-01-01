@@ -102,6 +102,15 @@ button.sm{box-shadow:0 2px 4px #3b302a4d}
 #era{border:0;border-radius:0;background:#e9c97f;transform:rotate(-1.2deg);padding:4px 15px;clip-path:polygon(0 0,2% 20%,0 40%,2% 60%,0 80%,2% 100%,98% 100%,100% 80%,98% 60%,100% 40%,98% 20%,100% 0)}
 #wheel{box-shadow:none!important}#cds button{background:#6f5485;color:#fff}
 .veil{background:#3b302ab8}.chap{background:#bf4633}.bar{border:0;box-shadow:inset 0 0 0 2px #3b302a;background:linear-gradient(90deg,#4374a8 0 30%,#dba73a 30% 45%,#bf4633 45% 55%,#dba73a 55% 70%,#4374a8 70%)}
+
+.by{display:inline-flex;align-items:center;gap:6px;margin-bottom:5px;padding:1px 12px 1px 5px;background:#e6d3b0;border-radius:3px 6px 4px 5px;font-size:15px}.by.me{background:#bf4633;color:#fff6e6}
+.seen{display:grid;gap:6px;margin-top:9px;max-height:38vh;overflow-y:auto}.seen>div{background:#ece0c8;border-radius:4px 7px 5px 6px;padding:7px 12px;font-weight:700;line-height:1.3}.seen small{display:block;font-size:13px;font-weight:500}.seen.num{grid-template-columns:repeat(4,1fr);text-align:center}.seen .off{color:#75675a}.seen .hit{background:#bf4633;color:#fff6e6;animation:pick .35s ease-out}@keyframes pick{50%{transform:scale(1.04)}}
+.deck{transition:background-color .25s}.game.my .deck{background:#bf4633;color:#fff6e6}.game.my #sts i{background:#f2c95c}.game.my .map::after{content:"";position:absolute;inset:0;border:6px solid #bf4633;pointer-events:none;z-index:1}.game.my #hint{font-weight:900;font-size:17px}
+.game:not(.my) #wheel{filter:grayscale(.85);opacity:.55}.game.my #wheel.hot{animation:hop .55s ease-in-out infinite alternate}@keyframes hop{to{transform:scale(1.1) rotate(5deg)}}
+.yourturn{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;animation:yt 1.7s both}.yourturn>div{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% + 30px);margin-inline:-15px;padding:12px;background:#bf4633;color:#fff6e6;transform:rotate(-3deg);box-shadow:0 5px 14px #3b302a73}.yourturn b{font:400 clamp(32px,9.5vw,54px)/1.1 "Yusei Magic","Zen Maru Gothic",sans-serif}@keyframes yt{0%{opacity:0;transform:translateX(-45%)}14%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(35%)}}
+.hist{max-height:52vh;overflow-y:auto;text-align:left;display:grid;gap:8px}.hist>div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;font-size:15px;line-height:1.4}.hist .plus{color:#2f6f66}
+@media(max-width:420px){.tools{gap:4px}.tools button.sm{padding:4px 9px}}
+@media(prefers-reduced-motion:reduce){.yourturn{opacity:1}}
 </style>
 </head>
 <body>
@@ -273,7 +282,7 @@ function nextTurn(){S.need=null;S.turns++;const n=S.players.length;
 /* 章の長さ：これまでのペースを測り、目標時間に合うように周回数を決める */
 const WT=[.75,.9,1.1,1.15,1.1,1];
 function startEra(e){S.era=e;S.tn=0;S.need=null;S.mini=null;S.boom='';const n=S.players.length;S.first=e?rnd(n):S.turn;S.turn=S.first;
- const spt=S.turns>n*2?Math.max(5,Math.min(40,S.tt/S.turns)):S.players.reduce((a,q)=>a+(q.cpu?8.5:14),0)/n;
+ const spt=S.turns>n*2?Math.max(5,Math.min(40,S.tt/S.turns)):S.players.reduce((a,q)=>a+(q.cpu?11:14),0)/n;
  const budget=(S.goal*60-S.el)*WT[e]/WT.slice(e).reduce((a,b)=>a+b,0)-(e<5?70:30);
  S.rounds=Math.max(4,Math.min(Math.ceil(110/n),Math.round(budget/(spt*n))));
  S.players.forEach((_,i)=>set(i,{pos:START[e],skip:0}));fx({k:'era',p:S.turn,e,r:S.rounds});startTurn()}
@@ -314,7 +323,7 @@ function land(p){const q=S.players[p],c=C[q.pos],ot=rest(p),e=S.era,a=AMT[e];
  case'Y':ask('ship','よりみち島へ行く？','船が待っている',[['船に乗る','釣り、おまいり、宝さがしができる'],['見送る','']]);return;
  case'H':ask('house',c.l,'どこに住む？',[...HOUSES.map((h,i)=>[h[0],q.house===i?'いま住んでいる':yen(Math.round(h[1]-(q.house!=null?HOUSES[q.house][1]*.8:0))),i&&q.money<h[1]-(q.house!=null?HOUSES[q.house][1]*.8:0)||q.house!=null&&i<=q.house]),['このままでいい','']]);return;
  }nextTurn()}
-function choose(i){const p=S.turn,q=S.players[p],N=S.need,o=N&&N.opts[i],ot=rest(p);if(!o||o.x)return false;S.need=null;
+function choose(i){const p=S.turn,q=S.players[p],N=S.need,o=N&&N.opts[i],ot=rest(p);if(!o||o.x)return false;S.need=null;fx({k:'ch',p,h:N.title,o:N.opts.map(x=>x.t),i});
  switch(N.kind){
  case'dream':set(p,{dream:N.data[i]});startTurn();return true;
  case'course':set(p,{co2:i});card(p,COURSE[i][0],'青春のはじまり。'+ST[i]+' +2');grow(p,i,2);return true;
@@ -335,7 +344,7 @@ function choose(i){const p=S.turn,q=S.players[p],N=S.need,o=N&&N.opts[i],ot=rest
    if(i===2){cash(p,-b);const n=roll(p),m=n===8?b*15:n>4?b*2:0;card(p,n===8?'伝説の財宝！':m?'古い金貨':'出てきたのは長ぐつ',m?'掘りあてた！':'探検のお金は戻らない',m);cash(p,m)}
    q.pos=q.back;fx({k:'mv',p,to:[q.pos]})}break;
  }nextTurn();return true}
-function useCard(i){const p=S.turn,q=S.players[p],c=q.cards[i];if(c==null||c===2||S.used)return false;S.used=1;set(p,{cards:q.cards.filter((_,j)=>j!==i)});const ot=rest(p),a=AMT[S.era]*2;
+function useCard(i){const p=S.turn,q=S.players[p],c=q.cards[i];if(c==null||c===2||S.used)return false;S.used=1;card(p,q.name+'がカードを使った','「'+CARDS[c][0]+'」'+CARDS[c][1]);set(p,{cards:q.cards.filter((_,j)=>j!==i)});const ot=rest(p),a=AMT[S.era]*2;
  if(c===0){set(p,{plus:4});card(p,'ダッシュ','次の出目に4を足す')}
  if(c===1)ask('num','ねらいうち','好きな目をえらぼう',Array.from({length:8},(_,n)=>[String(n+1),'']));
  if(c===3){card(p,'おねだり','ごちそうさま',a*ot.length);ot.forEach(x=>cash(x,-a));cash(p,a*ot.length)}
@@ -354,7 +363,7 @@ function act(who,a){if(!S||S.phase!=='play'||!a)return;
  else if(a.t==='card'&&!S.need){if(!useCard(a.i|0))return}
  else if(a.t==='pick'&&S.need){if(!choose(a.i|0))return}else return;
  S.tt+=clock();S.seq++;push()}
-function begin(){Object.assign(S,{phase:'play',seq:1,fx:[],turn:rnd(S.players.length),el:0,tt:0,turns:0,last:Date.now(),deck:{},px:100,boom:'',again:0,mini:null,gs:rnd(5)});S.goal=S.goal||90;S.sc=Math.max(.35,Math.min(1.7,S.goal*60/S.players.reduce((a,q)=>a+(q.cpu?8.5:15),0)/95));
+function begin(){Object.assign(S,{phase:'play',seq:1,fx:[],turn:rnd(S.players.length),el:0,tt:0,turns:0,last:Date.now(),deck:{},px:100,boom:'',again:0,mini:null,gs:rnd(5)});S.goal=S.goal||90;S.sc=Math.max(.35,Math.min(1.7,S.goal*60/S.players.reduce((a,q)=>a+(q.cpu?11:15),0)/95));
  S.players.forEach(q=>{const st=[1,1,1,1];for(let i=0;i<3;i++)st[rnd(4)]++;Object.assign(q,{money:50,st,cards:[],props:[],love:0,plus:0,job:'',sal:0,mem:[],kids:0,mate:0,house:null,skip:0,hi:null,co2:null,dream:null,rank:0,up:0,sh:0,trip:0,wins:0,fin:null})});startEra(0);push()}
 // CPUの考え
 function brain(seq){const q=S.players[S.turn],N=S.need;if(!N){const u=q.cards.findIndex(c=>c!==2);return u>=0&&!S.used&&Math.random()<.4?{t:'card',i:u,seq}:{t:'spin',seq}}
@@ -573,16 +582,22 @@ const wheel=()=>`<svg viewBox="-70 -70 140 146"><circle cy="5" r="64" fill="#3b3
 function chips(){const e=$('chips');if(!e)return;e.innerHTML=view.players.map((q,i)=>`<div class="chip ${i===view.turn?'on':''}">${face(q,32)}<div><b>${esc(q.name)}${!q.cpu&&!q.on?'（離席）':''}</b><span class="${q.money<0?'minus':''}">${yen(q.money)}</span></div></div>`).join('');const on=e.children[view.turn];if(on)e.scrollLeft=on.offsetLeft-60}
 const mine=()=>{const q=view.players[view.turn];return q.owner===me&&!q.cpu};
 const pill=()=>{const e=$('era');if(e&&ERA[view.era]&&view.rounds){const n=view.rounds-Math.floor(view.tn/view.players.length);e.textContent=ERA[view.era][0]+' '+ERA[view.era][1]+'　あと'+Math.max(1,n)+'ターン'}};
-function deck(){const q=view.players[view.turn],ok=mine()&&!busy&&!view.need&&view.phase==='play';$('who').textContent=q.name+'の番';
+const solo=()=>view.players.filter(q=>q.owner===me&&!q.cpu).length<2;
+const by=q=>`<div class="by ${q.owner===me&&!q.cpu?'me':''}">${face(q,30)}<b>${q.owner===me&&!q.cpu&&solo()?'あなた':esc(q.name)}</b></div>`;
+const LOG=[];const note=(q,t,d)=>{LOG.unshift({q:{ch:q.ch,co:q.co,ha:q.ha,name:q.name},t,d});if(LOG.length>80)LOG.pop()};
+// 自分の番が来たら大きく知らせる
+let told='';function callTurn(){const key=[gen,view.era,view.tn,view.turn].join('/');if(told===key)return;told=key;const q=view.players[view.turn],o=document.createElement('div');o.className='yourturn';o.innerHTML=`<div>${face(q,64)}<b>${solo()?'あなたの番！':esc(q.name)+'の番！'}</b></div>`;$('map').append(o);setTimeout(()=>o.remove(),1700);[523,784].forEach((f,i)=>setTimeout(()=>beep(f,.22,.07),i*130));try{navigator.vibrate&&navigator.vibrate(120)}catch{}}
+function deck(){const q=view.players[view.turn],ok=mine()&&!busy&&!view.need&&view.phase==='play';const my=mine(),n=view.players.length,wait=view.players.map((p,i)=>p.owner===me&&!p.cpu?(i-view.turn+n)%n:99).reduce((a,b)=>Math.min(a,b),99);$('who').textContent=my&&solo()?'あなたの番！':q.name+'の番';document.querySelector('.game').classList.toggle('my',my);document.title=(my?'● あなたの番 ':'')+'よりみち人生';
  $('inf').textContent=[q.job?q.job+(q.job==='漫画家'?'':' '+yen(q.sal)):view.era<2?ERA[view.era][1]:'仕事なし',q.mate?'パートナーあり':q.love?'ときめき'+q.love:'',q.props.length?'物件'+q.props.length:'',q.sh?'株'+q.sh:'',q.mem.length?'思い出'+q.mem.length:''].filter(Boolean).join('・');
  $('dr').textContent=q.dream!=null&&DREAMS[q.dream]?'夢：'+DREAMS[q.dream][1](dreamN(+q.dream,view))+(DREAMS[q.dream][3](q,dreamN(+q.dream,view))?'（達成中！）':''):'';pill();$('sts').innerHTML=ST.map((n,i)=>`<div><span>${n}</span><b>${+q.st[i]}</b><i style="width:${Math.min(100,q.st[i]*3)}%"></i></div>`).join('');
  const old=$('cds').dataset.k,key=q.cards.join()+ok+view.turn+(view.used||0);if(old!==key){$('cds').dataset.k=key;$('cds').innerHTML=q.cards.map((c,i)=>CARDS[c]?`<button class="sm" data-k="${i}" ${ok&&c!==2&&!view.used?'':'disabled'}>${CARDS[c][0]}</button>`:'').join('');
   $('cds').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const c=CARDS[q.cards[b.dataset.k]];$('pop').innerHTML=`<div class="pop"><h2>${c[0]}</h2><p>${c[1]}</p><div class="two" style="margin-top:10px"><button id="cn">やめる</button><button class="go" id="cy">使う</button></div></div>`;$('cn').onclick=()=>$('pop').innerHTML='';$('cy').onclick=()=>{$('pop').innerHTML='';play({t:'card',i:+b.dataset.k})}})}
- $('hint').textContent=ok?(q.plus?'次の出目に+4！':''):busy||mine()?'':q.name+'を待っています';const w=$('wheel');w.disabled=!ok;w.classList.toggle('hot',ok)}
-function board(){screen='game';$('app').innerHTML=`<main class="game"><div class="chips" id="chips"></div><div class="map stage" id="map"><div id="era"></div><div id="net" role="status"></div><div class="tools"><button class="sm" id="all">全体</button><button class="sm" id="snd">音 ${sound?'あり':'なし'}</button><button class="sm" id="quit">中断</button></div><div id="pop" aria-live="polite"></div></div><div class="deck"><div><h2 id="who"></h2><p id="inf"></p><p id="dr"></p><div id="sts"></div><div id="cds"></div><p id="hint"></p></div><button id="wheel" aria-label="風車を回す">${wheel()}</button></div><div id="mini"></div></main>`;
+ $('hint').textContent=ok?(q.plus?'次の出目に+4！ 風車をタップ':'風車をタップ！'):my?(busy?'':'上からえらんでね'):wait<99?(wait===1?'つぎはあなたの番':'あなたの番まで あと'+wait+'人'):'';const w=$('wheel');w.disabled=!ok;w.classList.toggle('hot',ok)}
+function board(){screen='game';$('app').innerHTML=`<main class="game"><div class="chips" id="chips"></div><div class="map stage" id="map"><div id="era"></div><div id="net" role="status"></div><div class="tools"><button class="sm" id="all">全体</button><button class="sm" id="log">きろく</button><button class="sm" id="snd">音 ${sound?'あり':'なし'}</button><button class="sm" id="quit">中断</button></div><div id="pop" aria-live="polite"></div></div><div class="deck"><div><h2 id="who"></h2><p id="inf"></p><p id="dr"></p><div id="sts"></div><div id="cds"></div><p id="hint"></p></div><button id="wheel" aria-label="風車を回す">${wheel()}</button></div><div id="mini"></div></main>`;
  const here=()=>view.players[view.turn].pos,m=$('map');if(G){G.whole=0;G.w=m.clientWidth;G.h=m.clientHeight}stage(m,'game');look(here(),1);
  $('wheel').onclick=()=>{if(!busy&&mine()&&!view.need){$('wheel').disabled=true;play({t:'spin'})}};
  $('all').onclick=()=>{if(!G)return;G.whole=G.whole?0:1;$('all').textContent=G.whole?'近くで':'全体';look(here())};
+ $('log').onclick=()=>{const o=document.createElement('div');o.className='veil';o.innerHTML=`<div class="box"><h2>みんなのきろく</h2><div class="hist">${LOG.length?LOG.map(l=>`<div>${face(l.q,30)}<p><b>${esc(l.q.name)}</b> ${esc(l.t)}${l.d?` <b class="${l.d<0?'minus':'plus'}">${l.d>0?'+':''}${yen(l.d)}</b>`:''}</p></div>`).join(''):'<p>まだ何も起きていません。</p>'}</div><button class="go">とじる</button></div>`;$('app').append(o);o.onclick=e=>{if(e.target===o||e.target.closest('.go'))o.remove()}};
  $('snd').onclick=()=>{sound=!sound;$('snd').textContent='音 '+(sound?'あり':'なし')};
  $('quit').onclick=()=>{const o=document.createElement('div');o.className='veil';o.innerHTML=`<div class="box"><h2>中断する？</h2><p>${host?'ここまでの内容は、この端末に保存されています。タイトルの「前回のつづきから」で再開できます。':'いったん抜けます。同じ部屋番号で入り直せば、つづきから遊べます。'}</p><div class="two"><button data-a>つづける</button><button class="go" data-b>中断する</button></div></div>`;$('app').append(o);o.querySelector('[data-a]').onclick=()=>o.remove();o.querySelector('[data-b]').onclick=()=>{o.remove();leave()}};
  if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
@@ -604,18 +619,19 @@ async function pump(){busy=true;clearTimeout(cpuT);const g=gen;
  busy=false;if(!view)return;if(view.phase==='end'){if(screen!=='end')ending();return}if(view.phase==='play')idle()}
 function refresh(){chips();tokens();deck();$('pop').innerHTML=''}
 function idle(){deck();if(view.mini)return mini();closeMini();const N=view.need,q=view.players[view.turn];
- if(N){const m=mine();$('pop').innerHTML=`<div class="pop"><h2>${esc(N.title)}</h2><p>${m?esc(N.text):esc(q.name)+'がえらんでいます'}</p>${m?`<div class="opts ${N.kind==='num'?'num':''}">${N.opts.map((o,i)=>`<button data-o="${i}" ${o.x?'disabled':''}>${esc(o.t)}${o.d?`<small>${esc(o.d)}</small>`:''}</button>`).join('')}</div>`:''}</div>`;document.querySelectorAll('[data-o]:not(:disabled)').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);play({t:'pick',i:+b.dataset.o})})}
- if(mine())beep(660,.12);
- if(host&&(q.cpu||!q.on)){const seq=S.seq;cpuT=setTimeout(()=>{if(S&&S.seq===seq)act('cpu',brain(seq))},N?900:500)}}
+ if(N){const m=mine();$('pop').innerHTML=`<div class="pop">${by(q)}<h2>${esc(N.title)}</h2><p>${m?esc(N.text):'どれにするか、えらんでいます…'}</p>${!m?`<div class="seen ${N.kind==='num'?'num':''}">${N.opts.map(o=>`<div class="${o.x?'off':''}">${esc(o.t)}${o.d?`<small>${esc(o.d)}</small>`:''}</div>`).join('')}</div>`:''}${m?`<div class="opts ${N.kind==='num'?'num':''}">${N.opts.map((o,i)=>`<button data-o="${i}" ${o.x?'disabled':''}>${esc(o.t)}${o.d?`<small>${esc(o.d)}</small>`:''}</button>`).join('')}</div>`:''}</div>`;document.querySelectorAll('[data-o]:not(:disabled)').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);play({t:'pick',i:+b.dataset.o})})}
+ if(mine())callTurn();
+ if(host&&(q.cpu||!q.on)){const seq=S.seq;cpuT=setTimeout(()=>{if(S&&S.seq===seq)act('cpu',brain(seq))},N?1700:700)}}
 async function show(f){if(f.k==='cd')closeMini();const q=view.players[f.p];if(!q||!$('pop'))return;const g=gen;
  if(view.turn!==f.p&&f.k!=='mo'){view.turn=f.p;chips();deck();look(q.pos)}
- if(f.k==='sp'){$('pop').innerHTML='';if(G)G.whole=0;$('all').textContent='全体';look(q.pos);await whirl(+f.n);if(g!==gen)return;beep(900,.2);$('hint').textContent=f.n+'！';await wait(480);if(G)G.big.visible=false}
+ if(f.k==='sp'){$('pop').innerHTML='';if(G)G.whole=0;$('all').textContent='全体';look(q.pos);await whirl(+f.n);if(g!==gen)return;beep(900,.2);note(q,f.n+'が出た');$('hint').textContent=f.n+'！';await wait(480);if(G)G.big.visible=false}
  if(f.k==='mv'){$('pop').innerHTML='';for(const t of f.to){if(!C[t])continue;await hop(f.p,t);if(g!==gen)return;beep(520,.05,.03)}tokens();await wait(140)}
  if(f.k==='era'){closeMini();view.era=f.e;view.rounds=f.r;view.tn=0;tokens();look(START[f.e],1);chips();const o=document.createElement('div');o.className='veil chap';o.innerHTML=`<div><p>${ERA[f.e][0]}</p><h1>${ERA[f.e][1]}</h1><p>ひとり ${+f.r}ターン</p></div>`;$('app').append(o);[392,523,659].forEach((n,i)=>setTimeout(()=>beep(n,.3),i*160));await wait(3200);o.remove()}
+ if(f.k==='ch'){const t=f.o[f.i];note(q,'「'+f.h+'」→ '+t);if(q.owner===me&&!q.cpu)return;$('pop').innerHTML=`<div class="pop">${by(q)}<h2>${esc(f.h)}</h2><div class="seen ${f.o.length>7?'num':''}">${f.o.map((x,i)=>`<div class="${i===f.i?'hit':'off'}">${esc(x)}</div>`).join('')}</div></div>`;beep(587,.12);$('pop').onclick=()=>skipWait&&skipWait();await wait(1700);if($('pop'))$('pop').onclick=null}
  if(f.k==='mo'){q.money+=f.d;chips();beep(f.d>0?880:220,.14)}
  if(f.k==='set'){Object.assign(q,f.o);tokens();deck()}
- if(f.k==='cd'){if(f.d>=200||/おめでとう|合格|ゴール|財宝/.test(f.h))confetti(f.p);$('pop').innerHTML=`<div class="pop"><h2>${esc(f.h)}</h2><p>${esc(f.t)}</p>${f.d?`<strong class="${f.d<0?'minus':''}">${f.d>0?'+':''}${yen(f.d)}</strong>`:''}</div>`;$('pop').onclick=()=>skipWait&&skipWait();await wait(q.cpu?1400:2100);if($('pop'))$('pop').onclick=null}}
-function ending(){screen='end';const r=[...view.players].sort((a,b)=>b.fin.sum-a.fin.sum),row=(n,v)=>v?`<li>${n}<b>${yen(v)}</b></li>`:'';
+ if(f.k==='cd'){if(f.d>=200||/おめでとう|合格|ゴール|財宝/.test(f.h))confetti(f.p);$('pop').innerHTML=`<div class="pop">${by(q)}<h2>${esc(f.h)}</h2><p>${esc(f.t)}</p>${f.d?`<strong class="${f.d<0?'minus':''}">${f.d>0?'+':''}${yen(f.d)}</strong>`:''}</div>`;$('pop').onclick=()=>skipWait&&skipWait();note(q,f.h,f.d);await wait(q.cpu?2000:2200);if($('pop'))$('pop').onclick=null}}
+function ending(){screen='end';document.title='よりみち人生';const r=[...view.players].sort((a,b)=>b.fin.sum-a.fin.sum),row=(n,v)=>v?`<li>${n}<b>${yen(v)}</b></li>`:'';
  $('app').innerHTML=`<main class="end"><h1>${esc(r[0].name)}の優勝！</h1><p style="margin:0">お金に、家や物件、家族、能力、思い出、叶えた夢の価値を足しました。遊んだ時間は約${Math.round(view.el/60)}分。</p>${r.map((q,i)=>`<section class="res ${i?'':'top'}">${face(q,72)}<div><b>${i+1}位 ${esc(q.name)}${q.job?'（'+esc(q.job)+'）':''}</b><h2>${yen(q.fin.sum)}</h2><ul><li>お金<b>${yen(q.fin.cash)}</b></li>${row(q.house!=null&&HOUSES[q.house]?HOUSES[q.house][0]:'家',q.fin.house)}${row('物件',q.fin.prop)}${row('家族',q.fin.fam)}${row('株',q.fin.stock)}${row('みがいた能力',q.fin.abi)}${row('夢をかなえた！',q.fin.dream)}${q.fin.mem.map(m=>row('「'+esc(m[0])+'」',m[1])).join('')}</ul></div></section>`).join('')}${host?'<button class="go" id="again">同じメンバーでもう一回</button>':'<p>部屋の主がもう一回はじめると、そのまま続きます。</p>'}<button id="bk">タイトルへ</button></main>`;
  stage(null);scrollTo(0,0);if(G){TK.splice(0).forEach(g=>g&&G.sc.remove(g));Object.values(G.home).forEach(h=>G.sc.remove(h));G.home={}}[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*140));$('bk').onclick=leave;if(host)$('again').onclick=begin}
 
